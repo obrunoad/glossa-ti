@@ -49,21 +49,21 @@ Brilho, glow, neon, reflexo, gradientes chamativos, sombras longas, emojis, íco
 
 ```
 ┌──────────────────────── cabeçalho com fotos do campus ────────────────────────┐
-├──────────────────────── carrossel 3D em anel (largura total) ─────────────────┤
-├── estante ──┬──────────────── livro aberto ────────────────┬── bloco de notas ─┤
-│ colada à    │                                              │  busca, recentes  │
-│ esquerda,   │                                              │  e A–Z            │
-│ 100vh       │                                              │                   │
+├── estante ──┬──────────────── carrossel 3D em anel ──────────────────────────┤
+│ colada à    ├──────────────── livro aberto ────────────────┬── bloco de notas ─┤
+│ esquerda,   │                                              │  busca, recentes  │
+│ 100vh       │                                              │  e A–Z            │
 ```
 
-- Grid de três colunas: `380px minmax(0, 1fr) 320px`, sem margem externa.
-- **Estante:** colada na borda esquerda da janela, sem margem, ocupando 100vh, `position: sticky; top: 0` e rolagem interna própria. Ela é a "barra de funcionalidades" do site.
+- Grid de três colunas: `380px minmax(0, 1fr) 320px`, sem margem externa. Linhas: carrossel, depois livro aberto e bloco de notas, e uma última linha vazia (`1fr`) que absorve a altura da estante, para não sobrar espaço entre os blocos da direita.
+- **Estante:** começa logo abaixo do cabeçalho, colada na borda esquerda da janela, sem margem, ocupando a altura total da janela (100vh) em todas as linhas do grid, com `position: sticky; top: 0` e rolagem interna própria. Ela é a "barra de funcionalidades" do site.
+- **Carrossel:** na área à direita da estante, ocupando as duas colunas de conteúdo (acima do livro aberto e do bloco de notas). Fica numa camada própria (`position: relative; z-index: 1`) para que os cards do fundo do anel não sejam encobertos pelos blocos de baixo.
 - **Livro aberto:** no centro, com 24px de espaço em volta.
 - **Bloco de notas:** à direita, `position: sticky; top: 16px`, com 16px de margem da borda direita.
 
 ## Layout intermediário (821px a 1099px)
 
-Duas colunas: estante de 320px à esquerda e, à direita, o bloco de notas compacto em cima e o livro aberto embaixo.
+Duas colunas: estante de 320px à esquerda, com a mesma regra do computador (logo abaixo do cabeçalho, 100vh, sticky e rolagem própria), e, à direita, empilhados sem espaço entre eles: o carrossel (cards de 180px), o bloco de notas compacto e o livro aberto.
 
 ## Layout no celular (até 820px)
 
@@ -80,14 +80,15 @@ Cabeçalho, carrossel 3D menor, bloco de notas compacto (só a busca e uma linha
 
 ## Carrossel 3D em anel
 
-- Faixa de largura total logo abaixo do cabeçalho, com 340px de altura no computador e 250px no celular. Fundo `--concreto-claro`.
+- Faixa à direita da estante (no celular, logo abaixo do cabeçalho), com 340px de altura no computador e no intermediário e 250px no celular. Fundo `--concreto-claro`.
 - Os 17 termos com vídeo ficam dispostos num anel 3D:
   - O palco tem `perspective: 1400px`. O anel usa `transform-style: preserve-3d`.
-  - Cada card fica em `rotateY(i × 360° / 17) translateZ(R)`, com R calculado pela largura do card: `R = (largura / 2) / tan(π / 17)`. Card de 220px no computador e de 150px no celular.
+  - Cada card fica em `rotateY(i × 360° / 17) translateZ(R)`, com R calculado pela largura do card: `R = (largura / 2) / tan(π / 17)`. Card de 220px no computador, 180px no intermediário e 150px no celular.
   - Para mostrar o card `n` na frente, o anel gira até `rotateY(−n × 360° / 17)`, com transição de 900ms em `cubic-bezier(.2, .8, .2, 1)`.
 - O giro é no sentido horário visto de cima: o card da frente sai para a direita e o próximo chega pela esquerda.
 - O card da frente fica com opacidade 1 e toca o vídeo uma vez (`muted`, `playsinline`, sem `loop`). Ao terminar (`ended`), o anel avança para o próximo. Depois do último, volta ao primeiro.
 - Os outros cards mostram o primeiro quadro do vídeo como capa (`preload="metadata"` e `src` com `#t=0.5`), sem tocar. A opacidade cai com a distância da frente (até 0,35) e o brilho fica um pouco reduzido. Os cards do fundo ficam visíveis através do anel, porque o efeito de profundidade depende disso.
+- Os nomes dos cards usam `backface-visibility: hidden` (com `transform-style: preserve-3d` no card e no botão), para que o texto dos cards de costas não apareça invertido. O esmaecimento por distância fica nos filhos do card (fundo, borda, vídeo e nome), porque `opacity` ou `filter` no próprio card achatariam o 3D e anulariam o `backface-visibility`.
 - Visual do card: fundo `--papel`, borda de 1px `--papel-borda`, raio de 12px. Vídeo em 16:9 com raio de 8px e nome do termo em serifa embaixo. O card da frente ganha borda de 2px `--tijolo`.
 - Controles "Anterior", "Pausar/Retomar" e "Próximo" alinhados à direita do título da faixa. Pausa com mouse em cima ou foco no carrossel. Setas ← → com foco no carrossel.
 - Com animações pausadas ou `prefers-reduced-motion`: sem autoplay, e o giro é instantâneo (sem transição).
@@ -125,7 +126,7 @@ Cabeçalho, carrossel 3D menor, bloco de notas compacto (só a busca e uma linha
 
 - Fundo: `img/livro-aberto-horizontal.webp`, `background-size: 100% 100%`, num contêiner com `aspect-ratio: 1106 / 838`, largura de 100% da coluna central e altura mínima de 520px.
 - Por cima, duas áreas de conteúdo posicionadas em porcentagem do contêiner:
-  - **Página esquerda:** esquerda 9%, topo 9%, largura 36%, altura 82%. Contém o vídeo em LIBRAS (raio de 6px) ou o aviso "Tradução para LIBRAS em andamento" num quadro tracejado `--texto-suave`. Abaixo, as fontes em 0.85rem.
+  - **Página esquerda:** esquerda 9%, topo 9%, largura 36%, altura 82%. Contém, alinhado ao topo da página, o vídeo em LIBRAS (raio de 6px) ou o aviso "Tradução para LIBRAS em andamento" num quadro tracejado `--texto-suave`. Logo abaixo, as fontes em 0.85rem.
   - **Página direita:** esquerda 55%, topo 9%, largura 35%, altura 82%. Contém o nome em serifa `--verde-escuro` (2rem), o resumo em 1.05rem, os botões "Ouvir" (preenchido `--verde-escuro`) e "Ver explicação completa" (contorno), a explicação expandida, a avaliação e a sugestão. Se o conteúdo passar da altura, a rolagem fica dentro da página (`overflow-y: auto`), com barra fina.
 - Troca de termo: fade de 200ms no conteúdo. A imagem do livro não muda.
 - Entrada inicial: opacidade de 0 a 1 com `rotateY(−8deg)` até 0 em 450ms.
