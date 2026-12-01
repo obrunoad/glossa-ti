@@ -76,3 +76,56 @@ main {
   outline: 3px solid var(--tijolo);
   outline-offset: 2px;
 }
+
+.card-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card-acoes .botao-ouvir {
+  position: relative;
+  z-index: 1;
+}
+
+.modal-termo {
+  width: min(44rem, 100% - 2rem);
+  max-height: 90vh;
+  padding: 1.5rem;
+  border: 2px solid var(--texto);
+}
+
+.modal-termo::backdrop {
+  background: rgba(28, 28, 26, 0.6);
+}
+
+.modal-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.video-libras {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  background: #000000;
+}
+
+.modal-explicacao:not(.esta-expandida),
+.formulario-sugestao:not(.esta-aberto) {
+  display: none;
+}
+
+.campo-sugestao {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.erro-sugestao {
+  color: var(--tijolo);
+  font-weight: bold;
+}

@@ -1,1 +1,2 @@
+Acessibilidade.carregarPreferencias();
 Interface.iniciar();
