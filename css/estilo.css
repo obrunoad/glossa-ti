@@ -24,3 +24,55 @@ h2,
 h3 {
   font-family: var(--fonte-titulo);
 }
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.filtro-letras ul,
+.pesquisas-recentes ul,
+.lista-termos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.filtro-letras ul,
+.pesquisas-recentes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.botao-letra[aria-pressed="true"] {
+  background: var(--verde-escuro);
+  color: #FFFFFF;
+}
+
+.lista-termos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.card-termo {
+  position: relative;
+  padding: 1rem;
+  background: var(--concreto-claro);
+  border: 2px solid var(--texto);
+  box-shadow: 4px 4px 0 var(--verde-escuro);
+}
+
+.card-abrir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-termo:focus-within {
+  outline: 3px solid var(--tijolo);
+  outline-offset: 2px;
+}
