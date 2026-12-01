@@ -1,0 +1,26 @@
+:root {
+  --verde-escuro: #1F4D2B;
+  --verde: #2E7D3A;
+  --verde-claro: #DCEBD6;
+  --tijolo: #A9522A;
+  --tijolo-claro: #F1C9AE;
+  --concreto: #7D7B76;
+  --concreto-claro: #ECEAE5;
+  --texto: #1C1C1A;
+  --fonte-titulo: Georgia, "Times New Roman", serif;
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  color: var(--texto);
+  background: #FAF9F6;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+}

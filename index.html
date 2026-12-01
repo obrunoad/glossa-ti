@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossa TI</title>
+  <meta name="description" content="Glossário de termos de TI com texto simples, áudio e vídeos em LIBRAS.">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#lista-termos">Pular para a lista de termos</a>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Glossa TI</h1>
+      <p class="topo-frase">Termos de tecnologia explicados em linguagem simples, com áudio e LIBRAS.</p>
+    </div>
+    <nav class="barra-acessibilidade" aria-label="Acessibilidade">
+      <button type="button" id="botao-alto-contraste" aria-pressed="false">Alto contraste</button>
+      <div class="grupo-fonte" role="group" aria-label="Tamanho do texto">
+        <button type="button" id="botao-diminuir-fonte" aria-label="Diminuir texto">A−</button>
+        <button type="button" id="botao-aumentar-fonte" aria-label="Aumentar texto">A+</button>
+      </div>
+      <button type="button" id="botao-pausar-animacoes" aria-pressed="false">Pausar animações</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="secao-carrossel" aria-labelledby="titulo-carrossel">
+      <h2 id="titulo-carrossel">Termos com vídeo em LIBRAS</h2>
+      <div class="carrossel" id="carrossel" aria-roledescription="carrossel" aria-labelledby="titulo-carrossel">
+        <div class="carrossel-controles">
+          <button type="button" id="carrossel-anterior">Anterior</button>
+          <button type="button" id="carrossel-pausar" aria-pressed="false">Pausar</button>
+          <button type="button" id="carrossel-proximo">Próximo</button>
+        </div>
+        <ul class="carrossel-faixa" id="carrossel-faixa"></ul>
+      </div>
+    </section>
+
+    <section class="secao-termos" aria-labelledby="titulo-termos">
+      <h2 id="titulo-termos">Todos os termos</h2>
+
+      <form class="busca" role="search" id="formulario-busca">
+        <label for="campo-busca">Buscar termo</label>
+        <input type="search" id="campo-busca" autocomplete="off" placeholder="Ex.: rede, servidor, algoritmo">
+      </form>
+
+      <nav class="filtro-letras" aria-label="Filtrar por letra">
+        <ul id="lista-letras"></ul>
+      </nav>
+
+      <div class="pesquisas-recentes" id="pesquisas-recentes" hidden>
+        <h3 id="titulo-recentes">Pesquisas recentes</h3>
+        <ul id="lista-recentes" aria-labelledby="titulo-recentes"></ul>
+      </div>
+
+      <p class="status-lista" id="status-lista" role="status" aria-live="polite"></p>
+      <ul class="lista-termos" id="lista-termos" tabindex="-1"></ul>
+    </section>
+  </main>
+
+  <dialog class="modal-termo" id="modal-termo" aria-labelledby="modal-nome">
+    <div class="modal-conteudo" id="modal-conteudo"></div>
+  </dialog>
+
+  <footer class="rodape">
+    <p>Vídeos em LIBRAS: canal <a href="https://www.youtube.com/@glossariophb100" target="_blank" rel="noopener">glossario phb (IFSC)</a>. Equipe: Bruno Avelino Dick, Fernanda Mattos Vieira, Jose Vitor Ghisleri e Nicole Noronha Barrero.</p>
+  </footer>
+
+  <script src="js/dados.js"></script>
+  <script src="js/conteudo.js"></script>
+</body>
+</html>
