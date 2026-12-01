@@ -25,7 +25,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="pagina">
     <section class="secao-carrossel" aria-labelledby="titulo-carrossel">
       <h2 id="titulo-carrossel">Termos com vídeo em LIBRAS</h2>
       <div class="carrossel" id="carrossel" role="region" aria-roledescription="carrossel" aria-labelledby="titulo-carrossel">
@@ -38,8 +38,8 @@
       </div>
     </section>
 
-    <section class="secao-termos" aria-labelledby="titulo-termos">
-      <h2 id="titulo-termos">Todos os termos</h2>
+    <aside class="estante" id="estante" aria-labelledby="titulo-estante">
+      <h2 id="titulo-estante">Estante de termos</h2>
 
       <form class="busca" role="search" id="formulario-busca">
         <label for="campo-busca">Buscar termo</label>
@@ -56,8 +56,10 @@
       </div>
 
       <p class="status-lista" id="status-lista" role="status" aria-live="polite"></p>
-      <ul class="lista-termos" id="lista-termos" tabindex="-1"></ul>
-    </section>
+      <div class="prateleiras" id="lista-termos" tabindex="-1"></div>
+    </aside>
+
+    <section class="painel-termo" id="painel-termo" aria-live="polite" aria-label="Termo selecionado"></section>
   </main>
 
   <dialog class="modal-termo" id="modal-termo" aria-labelledby="modal-nome">
