@@ -40,13 +40,18 @@ const Conteudo = {
       .replace(/"/g, "&quot;");
   },
 
+  nomeNoMeioDaFrase(nome) {
+    const maiusculas = nome.match(/\p{Lu}/gu) || [];
+    return maiusculas.length > 1 ? nome : nome.toLowerCase();
+  },
+
   converterMarcacoes(texto) {
     return this.escaparHtml(texto).replace(/\{([a-z0-9-]+)(?:\|([^}]+))?\}/g, (marcacao, id, textoExibido) => {
       const termo = this.buscarPorId(id);
       if (!termo) {
         return textoExibido || id;
       }
-      const rotulo = textoExibido || this.escaparHtml(termo.nome);
+      const rotulo = textoExibido || this.escaparHtml(this.nomeNoMeioDaFrase(termo.nome));
       return `<a href="#termo-${id}" data-termo="${id}">${rotulo}</a>`;
     });
   }
