@@ -12,6 +12,12 @@
   <a class="pular-conteudo" href="#lista-termos">Pular para a lista de termos</a>
 
   <header class="topo">
+    <div class="topo-fotos" id="topo-fotos">
+      <img class="topo-foto esta-visivel" src="img/cabecalho/campus-1.webp" alt="" width="680" height="226" fetchpriority="high">
+      <img class="topo-foto" src="img/cabecalho/campus-2.webp" alt="" width="570" height="190">
+      <img class="topo-foto" src="img/cabecalho/campus-3.webp" alt="" width="560" height="186">
+      <img class="topo-foto" src="img/cabecalho/campus-4.webp" alt="" width="399" height="133">
+    </div>
     <div class="topo-conteudo">
       <h1 translate="no">Glossa TI</h1>
       <p class="topo-frase">Termos de tecnologia explicados em linguagem simples, com áudio e LIBRAS.</p>
@@ -26,46 +32,49 @@
     </nav>
   </header>
 
-  <main class="pagina">
-    <section class="secao-carrossel" aria-labelledby="titulo-carrossel">
-      <div class="carrossel" id="carrossel" role="region" aria-roledescription="carrossel" aria-labelledby="titulo-carrossel">
-        <div class="carrossel-cabecalho">
-          <h2 id="titulo-carrossel">Termos com vídeo em LIBRAS</h2>
-          <div class="carrossel-controles">
-            <button type="button" id="carrossel-anterior">Anterior</button>
-            <button type="button" id="carrossel-pausar" aria-pressed="false">Pausar</button>
-            <button type="button" id="carrossel-proximo">Próximo</button>
-          </div>
+  <section class="secao-carrossel" aria-labelledby="titulo-carrossel">
+    <div class="carrossel" id="carrossel" role="region" aria-roledescription="carrossel" aria-labelledby="titulo-carrossel">
+      <div class="carrossel-cabecalho">
+        <h2 id="titulo-carrossel">Termos com vídeo em LIBRAS</h2>
+        <div class="carrossel-controles">
+          <button type="button" id="carrossel-anterior">Anterior</button>
+          <button type="button" id="carrossel-pausar" aria-pressed="false">Pausar</button>
+          <button type="button" id="carrossel-proximo">Próximo</button>
         </div>
-        <ul class="carrossel-faixa" id="carrossel-faixa"></ul>
       </div>
-    </section>
+      <div class="carrossel-palco">
+        <ul class="carrossel-anel" id="carrossel-faixa"></ul>
+      </div>
+    </div>
+  </section>
 
+  <main class="pagina">
     <aside class="estante" id="estante" aria-labelledby="titulo-estante">
       <h2 id="titulo-estante">Estante de termos</h2>
+      <p class="status-lista" id="status-lista" role="status" aria-live="polite"></p>
+      <div class="prateleiras" id="lista-termos" tabindex="-1"></div>
+    </aside>
 
-      <div class="ficha-catalogo">
+    <section class="painel-termo" id="painel-termo" aria-live="polite" aria-label="Termo selecionado"></section>
+
+    <section class="bloco-notas" aria-labelledby="titulo-bloco-notas">
+      <h2 class="somente-leitor" id="titulo-bloco-notas">Busca de termos</h2>
+      <div class="bloco-notas-folha">
         <form class="busca" role="search" id="formulario-busca">
           <label for="campo-busca">Buscar termo</label>
-          <input type="search" id="campo-busca" name="busca" autocomplete="off" placeholder="Ex.: rede, servidor, algoritmo…">
+          <input type="search" id="campo-busca" name="busca" autocomplete="off" placeholder="Ex.: rede, servidor…">
         </form>
-
-        <nav class="filtro-letras" aria-label="Filtrar por letra">
-          <ul id="lista-letras"></ul>
-        </nav>
 
         <div class="pesquisas-recentes" id="pesquisas-recentes" hidden>
           <h3 id="titulo-recentes">Pesquisas recentes</h3>
           <ul id="lista-recentes" aria-labelledby="titulo-recentes"></ul>
         </div>
 
-        <p class="status-lista" id="status-lista" role="status" aria-live="polite"></p>
+        <nav class="filtro-letras" aria-label="Filtrar por letra">
+          <ul id="lista-letras"></ul>
+        </nav>
       </div>
-
-      <div class="prateleiras" id="lista-termos" tabindex="-1"></div>
-    </aside>
-
-    <section class="painel-termo" id="painel-termo" aria-live="polite" aria-label="Termo selecionado"></section>
+    </section>
   </main>
 
   <dialog class="modal-termo" id="modal-termo" aria-labelledby="modal-nome">
@@ -77,10 +86,12 @@
   </footer>
 
   <script src="js/dados.js"></script>
+  <script src="js/lombadas.js"></script>
   <script src="js/conteudo.js"></script>
   <script src="js/pesquisa.js"></script>
   <script src="js/acessibilidade.js"></script>
   <script src="js/interface-dom.js"></script>
+  <script src="js/interface-cabecalho.js"></script>
   <script src="js/interface-estante.js"></script>
   <script src="js/interface-termo.js"></script>
   <script src="js/interface-carrossel.js"></script>

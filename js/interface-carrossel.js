@@ -1,4 +1,7 @@
 const InterfaceCarrossel = {
+  tempoDaCapa: 0.5,
+  passos: 0,
+  jaIniciado: false,
   indiceAtivo: 0,
   pausadoPeloUsuario: false,
   pausadoPorInteracao: false,
@@ -13,53 +16,56 @@ const InterfaceCarrossel = {
     this.estaBloqueado = eventos.estaBloqueado;
     this.elementos = {
       carrossel: document.getElementById("carrossel"),
-      faixa: document.getElementById("carrossel-faixa"),
+      anel: document.getElementById("carrossel-faixa"),
       anterior: document.getElementById("carrossel-anterior"),
       pausar: document.getElementById("carrossel-pausar"),
       proximo: document.getElementById("carrossel-proximo")
     };
     this.termos = Conteudo.termosComVideo();
+    this.elementos.anel.style.setProperty("--quantidade", this.termos.length);
     this.montar();
     this.configurar();
-    this.ativar(0, false);
+    this.irParaPasso(0);
   },
 
   montar() {
     const total = this.termos.length;
     this.cartoes = this.termos.map((termo, indice) => {
       const item = InterfaceDom.criarElemento("li", "cartao-carrossel");
+      item.style.setProperty("--indice", indice);
       item.setAttribute("role", "group");
       item.setAttribute("aria-roledescription", "slide");
       item.setAttribute("aria-label", `${indice + 1} de ${total}: ${termo.nome}`);
 
       const botao = InterfaceDom.criarBotao("cartao-carrossel-abrir");
       botao.dataset.termo = termo.id;
+      botao.tabIndex = -1;
       const video = document.createElement("video");
       video.className = "video-carrossel";
       video.muted = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
       video.setAttribute("muted", "");
       video.setAttribute("playsinline", "");
       video.setAttribute("aria-hidden", "true");
       video.tabIndex = -1;
-      video.src = termo.video;
+      video.src = `${termo.video}#t=${this.tempoDaCapa}`;
       video.addEventListener("ended", () => this.aoTerminarVideo(indice));
       botao.append(video, InterfaceDom.criarElemento("span", "cartao-carrossel-nome", termo.nome));
 
       item.appendChild(botao);
-      this.elementos.faixa.appendChild(item);
+      this.elementos.anel.appendChild(item);
       return { item, botao, video };
     });
   },
 
   configurar() {
-    const { carrossel, faixa, anterior, pausar, proximo } = this.elementos;
-    anterior.addEventListener("click", () => this.ativar(this.indiceAtivo - 1, true));
-    proximo.addEventListener("click", () => this.ativar(this.indiceAtivo + 1, true));
+    const { carrossel, anel, anterior, pausar, proximo } = this.elementos;
+    anterior.addEventListener("click", () => this.irParaPasso(this.passos - 1));
+    proximo.addEventListener("click", () => this.irParaPasso(this.passos + 1));
     pausar.addEventListener("click", () => this.alternarPausa());
 
-    faixa.addEventListener("click", (evento) => {
+    anel.addEventListener("click", (evento) => {
       const botao = evento.target.closest(".cartao-carrossel-abrir");
       if (botao) {
         this.aoEscolherTermo(botao.dataset.termo, botao);
@@ -73,7 +79,7 @@ const InterfaceCarrossel = {
       evento.preventDefault();
       const passo = evento.key === "ArrowRight" ? 1 : -1;
       const focoEstavaNoCartao = Boolean(document.activeElement.closest(".cartao-carrossel"));
-      this.ativar(this.indiceAtivo + passo, true);
+      this.irParaPasso(this.passos + passo);
       if (focoEstavaNoCartao) {
         this.cartoes[this.indiceAtivo].botao.focus({ preventScroll: true });
       }
@@ -105,37 +111,40 @@ const InterfaceCarrossel = {
     );
   },
 
-  ativar(indice, rolar) {
+  distanciaDaFrente(posicao) {
+    const total = this.cartoes.length;
+    const diferenca = Math.abs(posicao - this.indiceAtivo) % total;
+    return Math.min(diferenca, total - diferenca);
+  },
+
+  irParaPasso(passo) {
     const total = this.cartoes.length;
     if (total === 0) {
       return;
     }
-    this.indiceAtivo = (indice + total) % total;
+    const indiceAnterior = this.indiceAtivo;
+    this.passos = passo;
+    this.indiceAtivo = ((passo % total) + total) % total;
+    this.elementos.anel.style.setProperty("--passos", this.passos);
+
     this.cartoes.forEach((cartao, posicao) => {
       const ativo = posicao === this.indiceAtivo;
       cartao.item.classList.toggle("esta-ativo", ativo);
-      if (ativo) {
-        cartao.video.preload = Acessibilidade.animacoesReduzidas() ? "metadata" : "auto";
-      } else {
-        cartao.video.pause();
-        cartao.video.preload = "none";
-        if (cartao.video.currentTime > 0) {
-          cartao.video.currentTime = 0;
-        }
-      }
+      cartao.item.dataset.distancia = this.distanciaDaFrente(posicao);
+      cartao.botao.tabIndex = ativo ? 0 : -1;
     });
-    if (rolar) {
-      this.rolarAteAtivo();
-    }
-    this.atualizarReproducao();
-  },
 
-  rolarAteAtivo() {
-    const cartao = this.cartoes[this.indiceAtivo].item;
-    this.elementos.faixa.scrollTo({
-      left: cartao.offsetLeft,
-      behavior: Acessibilidade.animacoesReduzidas() ? "auto" : "smooth"
-    });
+    const cartaoQueSaiu = this.cartoes[indiceAnterior];
+    if (indiceAnterior !== this.indiceAtivo && cartaoQueSaiu) {
+      cartaoQueSaiu.video.pause();
+      cartaoQueSaiu.video.currentTime = this.tempoDaCapa;
+    }
+    const cartaoDaFrente = this.cartoes[this.indiceAtivo];
+    if (indiceAnterior !== this.indiceAtivo || !this.jaIniciado || cartaoDaFrente.video.ended) {
+      cartaoDaFrente.video.currentTime = 0;
+    }
+    this.jaIniciado = true;
+    this.atualizarReproducao();
   },
 
   atualizarReproducao() {
@@ -155,7 +164,7 @@ const InterfaceCarrossel = {
 
   aoTerminarVideo(indice) {
     if (indice === this.indiceAtivo && this.podeTocarSozinho()) {
-      this.ativar(indice + 1, true);
+      this.irParaPasso(this.passos + 1);
     }
   },
 

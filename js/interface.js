@@ -3,6 +3,7 @@ const Interface = {
   aberturaPendente: 0,
 
   iniciar() {
+    InterfaceCabecalho.iniciar();
     InterfaceEstante.iniciar((id, livro) => this.mostrarTermo(id, livro, { registrarBusca: true }));
     InterfaceTermo.iniciar({
       aoTrocarTermo: (id) => InterfaceEstante.marcarLivro(id, true),
@@ -14,6 +15,7 @@ const Interface = {
     });
     this.configurarBarraDeAcessibilidade();
     window.addEventListener("hashchange", () => this.abrirTermoDoEndereco());
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => InterfaceCabecalho.atualizar());
     window.matchMedia(this.consultaTelaPequena).addEventListener("change", () => this.aoMudarTamanhoDaTela());
     this.mostrarTermoInicial();
   },
@@ -51,6 +53,7 @@ const Interface = {
         InterfaceTermo.pausarTodosOsVideos();
       }
       InterfaceCarrossel.atualizarReproducao();
+      InterfaceCabecalho.atualizar();
       atualizarBotoes();
     });
     atualizarBotoes();

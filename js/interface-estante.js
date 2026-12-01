@@ -1,9 +1,8 @@
 const InterfaceEstante = {
   alfabeto: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
   livrosPorPrateleira: 5,
-  largurasDosLivros: [94, 88, 91, 97, 86, 90, 95, 87, 98, 92],
-  recuosDosLivros: [0, 8, 3, 0, 12, 5, 0, 6, 2, 10],
-  quantidadeDeCoresDosLivros: 5,
+  passoDaLombada: 5,
+  letrasDeNomeLongo: 14,
   animacaoDoBalanco: "balancar-livro",
   letraAtiva: null,
   idDoLivroMarcado: null,
@@ -137,22 +136,52 @@ const InterfaceEstante = {
 
   criarLivro(termo, ordem) {
     const posicao = this.posicaoNaEstante.get(termo.id);
-    const variacao = posicao % this.largurasDosLivros.length;
-    const corDoLivro = (posicao % this.quantidadeDeCoresDosLivros) + 1;
-    const livro = InterfaceDom.criarBotao(`livro livro-cor-${corDoLivro}`);
+    const lombada = LOMBADAS[(posicao * this.passoDaLombada) % LOMBADAS.length];
+    const espelhado = Math.floor(posicao / LOMBADAS.length) % 2 === 1;
+    const etiqueta = lombada.etiqueta;
+    const esquerdaDaEtiqueta = espelhado ? 100 - etiqueta.esquerda - etiqueta.largura : etiqueta.esquerda;
+    const centroDaEtiqueta = esquerdaDaEtiqueta + etiqueta.largura / 2;
+
+    const classes = ["livro"];
+    if (espelhado) {
+      classes.push("livro-espelhado");
+    }
+    if (Conteudo.normalizar(termo.nome).replace(/[^a-z0-9]/g, "").length > this.letrasDeNomeLongo) {
+      classes.push("livro-nome-longo");
+    }
+    if (centroDaEtiqueta > 50) {
+      classes.push("livro-selo-antes");
+    }
+    const livro = InterfaceDom.criarBotao(classes.join(" "));
     livro.dataset.termo = termo.id;
-    livro.style.setProperty("--largura", `${this.largurasDosLivros[variacao]}%`);
-    livro.style.setProperty("--recuo", `${this.recuosDosLivros[variacao]}px`);
+    livro.style.setProperty("--proporcao", lombada.proporcao);
+    livro.style.setProperty("--recuo", `${(posicao * 7) % 15}px`);
     livro.style.setProperty("--ordem", ordem);
+    livro.style.setProperty("--etiqueta-centro", `${centroDaEtiqueta}%`);
+    livro.style.setProperty("--etiqueta-topo", `${etiqueta.topo}%`);
+    livro.style.setProperty("--etiqueta-altura", `${etiqueta.altura}%`);
+    livro.style.setProperty("--etiqueta-largura", etiqueta.largura);
     if (this.idDoLivroMarcado === termo.id) {
       livro.setAttribute("aria-current", "true");
     }
-    livro.appendChild(InterfaceDom.criarElemento("span", "livro-rotulo", termo.nome));
+
+    const imagem = document.createElement("img");
+    imagem.className = "livro-imagem";
+    imagem.src = lombada.imagem;
+    imagem.alt = "";
+    imagem.loading = "lazy";
+    imagem.decoding = "async";
+    livro.appendChild(imagem);
+
+    const areaDaEtiqueta = InterfaceDom.criarElemento("span", "livro-etiqueta-area");
+    const rotulo = InterfaceDom.criarElemento("span", "livro-rotulo", termo.nome);
     if (termo.video) {
       const selo = InterfaceDom.criarElemento("span", "selo-libras");
       selo.append(InterfaceDom.criarElemento("span", "somente-leitor", ", com vídeo em "), "LIBRAS");
-      livro.appendChild(selo);
+      rotulo.appendChild(selo);
     }
+    areaDaEtiqueta.appendChild(rotulo);
+    livro.appendChild(areaDaEtiqueta);
     return livro;
   },
 

@@ -185,11 +185,6 @@ const InterfaceTermo = {
     nome.id = `${prefixo}-nome`;
     nome.tabIndex = -1;
     cabecalho.appendChild(nome);
-    if (prefixo === "modal") {
-      const botaoFechar = InterfaceDom.criarBotao("botao-fechar", "Fechar");
-      botaoFechar.addEventListener("click", () => this.fecharModal());
-      cabecalho.appendChild(botaoFechar);
-    }
     paginaDireita.appendChild(cabecalho);
 
     termo.conceitos.forEach((conceito) => {
@@ -202,10 +197,20 @@ const InterfaceTermo = {
     acoes.append(botaoOuvir, this.criarBotaoExplicacao(explicacao));
     paginaDireita.append(acoes, explicacao);
 
-    paginaDireita.appendChild(this.criarFontes(termo, prefixo));
+    const fontes = this.criarFontes(termo, prefixo);
+    if (prefixo === "modal") {
+      paginaDireita.appendChild(fontes);
+    } else {
+      paginaEsquerda.appendChild(fontes);
+    }
     paginaDireita.appendChild(this.criarAvaliacao(termo, prefixo));
     paginaDireita.appendChild(this.criarSugestao(termo, prefixo));
 
+    if (prefixo === "modal") {
+      const botaoFechar = InterfaceDom.criarBotao("botao-fechar", "Fechar");
+      botaoFechar.addEventListener("click", () => this.fecharModal());
+      livroAberto.appendChild(botaoFechar);
+    }
     livroAberto.append(paginaEsquerda, paginaDireita);
     return livroAberto;
   },
