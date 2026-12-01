@@ -67,11 +67,14 @@ const InterfaceTermo = {
   },
 
   exibirTermo(termo, prefixo, opcoes) {
+    const configuracao = opcoes || {};
     const destino = this.destinoDoPrefixo(prefixo);
     this.pararAudio();
     this.pausarVideos(destino);
-    destino.replaceChildren(this.renderizarTermo(termo, prefixo, opcoes || {}));
-    InterfaceDom.reiniciarClasse(destino, "esta-trocando");
+    destino.replaceChildren(this.renderizarTermo(termo, prefixo, configuracao));
+    const classeDeEntrada = configuracao.ehTroca ? "esta-trocando" : "esta-abrindo";
+    destino.classList.remove("esta-trocando", "esta-abrindo");
+    InterfaceDom.reiniciarClasse(destino, classeDeEntrada);
     this.termoAtual = termo;
     history.replaceState(null, "", `#termo-${termo.id}`);
   },
@@ -82,7 +85,7 @@ const InterfaceTermo = {
       return;
     }
     this.aoTrocarTermo(id);
-    this.exibirTermo(termo, prefixo);
+    this.exibirTermo(termo, prefixo, { ehTroca: true });
     this.focarNomeDoTermo(prefixo);
   },
 
@@ -95,6 +98,11 @@ const InterfaceTermo = {
 
   pausarVideos(destino) {
     destino.querySelectorAll("video").forEach((video) => video.pause());
+  },
+
+  pausarTodosOsVideos() {
+    this.pausarVideos(this.elementos.painel);
+    this.pausarVideos(this.elementos.conteudoModal);
   },
 
   fecharModal() {

@@ -12,9 +12,48 @@ const Interface = {
       aoEscolherTermo: (id, cartao) => this.mostrarTermo(id, cartao),
       estaBloqueado: () => InterfaceTermo.modalEstaAberto()
     });
+    this.configurarBarraDeAcessibilidade();
     window.addEventListener("hashchange", () => this.abrirTermoDoEndereco());
     window.matchMedia(this.consultaTelaPequena).addEventListener("change", () => this.aoMudarTamanhoDaTela());
     this.mostrarTermoInicial();
+  },
+
+  configurarBarraDeAcessibilidade() {
+    const botaoContraste = document.getElementById("botao-alto-contraste");
+    const botaoDiminuir = document.getElementById("botao-diminuir-fonte");
+    const botaoAumentar = document.getElementById("botao-aumentar-fonte");
+    const botaoAnimacoes = document.getElementById("botao-pausar-animacoes");
+
+    const atualizarBotoes = () => {
+      const preferencias = Acessibilidade.preferencias;
+      const nivelMaximo = Acessibilidade.niveisFonte.length - 1;
+      botaoContraste.setAttribute("aria-pressed", String(preferencias.altoContraste));
+      botaoAnimacoes.setAttribute("aria-pressed", String(preferencias.animacoesPausadas));
+      botaoDiminuir.setAttribute("aria-disabled", String(preferencias.tamanhoFonte === 0));
+      botaoAumentar.setAttribute("aria-disabled", String(preferencias.tamanhoFonte === nivelMaximo));
+    };
+
+    botaoContraste.addEventListener("click", () => {
+      Acessibilidade.alternarAltoContraste();
+      atualizarBotoes();
+    });
+    botaoDiminuir.addEventListener("click", () => {
+      Acessibilidade.diminuirFonte();
+      atualizarBotoes();
+    });
+    botaoAumentar.addEventListener("click", () => {
+      Acessibilidade.aumentarFonte();
+      atualizarBotoes();
+    });
+    botaoAnimacoes.addEventListener("click", () => {
+      const pausadas = Acessibilidade.alternarAnimacoes();
+      if (pausadas) {
+        InterfaceTermo.pausarTodosOsVideos();
+      }
+      InterfaceCarrossel.atualizarReproducao();
+      atualizarBotoes();
+    });
+    atualizarBotoes();
   },
 
   ehTelaPequena() {

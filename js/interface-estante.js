@@ -1,9 +1,10 @@
 const InterfaceEstante = {
   alfabeto: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
   livrosPorPrateleira: 5,
-  largurasDosLivros: [94, 84, 90, 97, 80, 86, 88, 92, 95, 83],
+  largurasDosLivros: [94, 88, 91, 97, 86, 90, 95, 87, 98, 92],
   recuosDosLivros: [0, 8, 3, 0, 12, 5, 0, 6, 2, 10],
-  quantidadeDeCoresDosLivros: 4,
+  quantidadeDeCoresDosLivros: 5,
+  animacaoDoBalanco: "balancar-livro",
   letraAtiva: null,
   idDoLivroMarcado: null,
   aoEscolherLivro: null,
@@ -164,7 +165,9 @@ const InterfaceEstante = {
       }
     });
     estante.addEventListener("animationend", (evento) => {
-      evento.target.classList.remove("esta-balancando");
+      if (evento.animationName === this.animacaoDoBalanco) {
+        evento.target.classList.remove("esta-balancando");
+      }
     });
   },
 
@@ -193,7 +196,10 @@ const InterfaceEstante = {
   },
 
   esperarBalanco(livro, aoTerminar) {
-    const emAndamento = livro && livro.getAnimations && livro.getAnimations().length > 0;
+    const emAndamento =
+      livro &&
+      livro.getAnimations &&
+      livro.getAnimations().some((animacao) => animacao.animationName === this.animacaoDoBalanco);
     if (!emAndamento) {
       aoTerminar();
       return;
@@ -202,10 +208,16 @@ const InterfaceEstante = {
     const concluir = () => {
       if (!concluido) {
         concluido = true;
+        livro.removeEventListener("animationend", aoTerminarAnimacao);
         aoTerminar();
       }
     };
-    livro.addEventListener("animationend", concluir, { once: true });
+    const aoTerminarAnimacao = (evento) => {
+      if (evento.animationName === this.animacaoDoBalanco) {
+        concluir();
+      }
+    };
+    livro.addEventListener("animationend", aoTerminarAnimacao);
     setTimeout(concluir, 800);
   },
 
